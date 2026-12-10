@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>75 Soft tracker</title>
-<meta name="claude:search" content="A 75 Soft challenge tracker. Tick off each day's workout, water, reading and eating well, mark rest days and mood, choose a start date, and watch a 75-square board fill in green. Shows progress ring, streaks, totals, 14-day workout and water charts, and a weekly check-in table, like a habit tracker or challenge dashboard.">
+<meta name="claude:search" content="A 75 Soft challenge tracker. Tick off each day's workout, water, reading and stretching or meditation, mark rest days and mood, choose a start date, and watch a 75-square board fill in green. Shows progress ring, streaks, totals, 14-day workout and water charts, and a weekly check-in table, like a habit tracker or challenge dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +14,7 @@
    COLOUR white ground, sage green for done, butter for partial, coral for missed, sky for rest; one colour per habit
    TYPE Nunito 900 display + Nunito text
    LAYOUT laptop: board wide with progress panel beside, today's four tasks under, then charts and week table; phone: stacked in that order */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181a);--ink:light-dark(#22261f,#eef0ea);--mute:light-dark(#6b7066,#a3a89e);--panel:light-dark(#f6f7f2,#1f2224);--line:light-dark(#e3e6dc,#30353a);--ok:light-dark(#8fd19a,#3f8a4c);--part:light-dark(#ffdc73,#a8862a);--miss:light-dark(#f7a596,#a04a3c);--rest:light-dark(#aed6f5,#3c6f96);--fut:light-dark(#eef0ea,#262a2d);--wk:#e8735a;--wa:#3a9fd1;--rd:#9478d0;--ea:#55ad5d;--sun:light-dark(#fff3c4,#3a3320)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181a);--ink:light-dark(#22261f,#eef0ea);--mute:light-dark(#6b7066,#a3a89e);--panel:light-dark(#f6f7f2,#1f2224);--line:light-dark(#e3e6dc,#30353a);--ok:light-dark(#8fd19a,#3f8a4c);--part:light-dark(#ffdc73,#a8862a);--miss:light-dark(#f7a596,#a04a3c);--rest:light-dark(#aed6f5,#3c6f96);--fut:light-dark(#eef0ea,#262a2d);--wk:#e8735a;--wa:#3a9fd1;--rd:#9478d0;--ea:#2a9d8f;--sun:light-dark(#fff3c4,#3a3320)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -80,7 +80,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .bars .tg em{position:absolute;right:0;top:-20px;font-size:13px;color:var(--mute);font-style:normal;font-weight:700;background:var(--panel);padding:0 4px}
 .xl{display:flex;gap:4px;font-size:13px;color:var(--mute);font-weight:700;margin-top:4px}
 .xl span{flex:1;text-align:center}
-.hb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;margin:10px 0;font-weight:700}
+.hb{display:grid;grid-template-columns:minmax(5.5em,max-content) minmax(0,1fr) 3em;gap:8px;align-items:center;margin:10px 0;font-weight:700}
 .hb .tr{height:16px;background:var(--fut);border-radius:8px;overflow:hidden}
 .hb .tr b{display:block;height:100%;background:var(--c);border-radius:8px}
 .hb .v{text-align:right;font-variant-numeric:tabular-nums}
@@ -168,7 +168,7 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
   <div class="grid g-2 sec">
     <section class="card">
       <div class="hd"><h2 id="weekTitle">This week</h2><span id="weekScore"></span></div>
-      <div class="scroll"><table id="week"><thead><tr><th>Day</th><th>Date</th><th>Workout</th><th>Water</th><th>Reading</th><th>Eat well</th><th>Mood</th><th>Score</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="week"><thead><tr><th>Day</th><th>Date</th><th>Workout</th><th>Water</th><th>Reading</th><th>Stretch</th><th>Mood</th><th>Score</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section class="card">
       <h2>Streaks</h2>
@@ -186,13 +186,14 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
       <label>Workout goal (min)<input type="number" id="sGw" min="1"></label>
       <label>Water goal (L)<input type="number" id="sGl" min="0.5" step="0.25"></label>
       <label>Reading goal (pages)<input type="number" id="sGp" min="1"></label>
+      <label>Stretch / meditate goal (min)<input type="number" id="sGs" min="1"></label>
       <label>Start weight<input type="number" id="sSw" step="0.1"></label>
       <label>Weight now<input type="number" id="sCw" step="0.1"></label>
     </div>
     <div class="row" style="margin-top:14px"><button class="btn" id="bakBtn">Download backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="resFile" accept=".json,application/json" hidden></label><span class="sub" id="bakMsg"></span></div>
     <div class="row" style="margin-top:10px"><button class="btn warn" id="resetBtn">Clear all logged days</button></div>
   </details>
-  <p class="note" id="saveNote">75 Soft rules: 45 minutes of exercise (one active rest day a week), 3 litres of water, 10 pages of reading, eat well and drink only on social occasions.</p>
+  <p class="note" id="saveNote">75 Soft rules: 45 minutes of exercise (one active rest day a week), 3 litres of water, 10 pages of reading, 20 minutes of stretching or meditation.</p>
 </div>
 <script>
 {
@@ -201,9 +202,9 @@ const H=[
   {k:'w',name:'Workout',unit:'min',c:'var(--wk)',g:'gw',step:15},
   {k:'l',name:'Water',unit:'L',c:'var(--wa)',g:'gl',step:0.25},
   {k:'p',name:'Reading',unit:'pages',c:'var(--rd)',g:'gp',step:5},
-  {k:'e',name:'Eat well',c:'var(--ea)'}];
+  {k:'s',name:'Stretch / meditate',unit:'min',c:'var(--ea)',g:'gs',step:5}];
 const $=id=>document.getElementById(id);
-let S={start:null,gw:45,gl:3,gp:10,sw:'',cw:'',books:0}, D={}, sample=true, mode='loading', col=null, sel=1;
+let S={start:null,gw:45,gl:3,gp:10,gs:20,sw:'',cw:'',books:0}, D={}, sample=true, mode='loading', col=null, sel=1;
 const timers={}, pending=new Set();
 
 const pad=n=>String(n).padStart(2,'0');
@@ -214,8 +215,8 @@ const fmt=(d,o)=>d.toLocaleDateString(undefined,o||{weekday:'short',day:'numeric
 const dateOf=n=>{const d=parse(S.start);d.setDate(d.getDate()+n-1);return d};
 const dayNow=()=>{if(!S.start)return 1;return Math.round((midnight(new Date())-parse(S.start))/DAY)+1};
 const cur=()=>Math.max(1,Math.min(75,dayNow()));
-const get=n=>D[n]||{w:0,l:0,p:0,e:false,m:0,r:false,t:''};
-const checks=d=>[!!d.r||d.w>=S.gw,d.l>=S.gl,d.p>=S.gp,!!d.e];
+const get=n=>D[n]||{w:0,l:0,p:0,s:0,m:0,r:false,t:''};
+const checks=d=>[!!d.r||d.w>=S.gw,d.l>=S.gl,d.p>=S.gp,(+d.s||0)>=(S.gs||20)];
 const score=d=>checks(d).filter(Boolean).length;
 function status(n){
   const t=dayNow();
@@ -237,14 +238,14 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 function makeSample(){
   const st=midnight(new Date());st.setDate(st.getDate()-41);
-  S={start:ymd(st),gw:45,gl:3,gp:10,sw:'72.4',cw:'69.8',books:2};D={};
+  S={start:ymd(st),gw:45,gl:3,gp:10,gs:20,sw:'72.4',cw:'69.8',books:2};D={};
   let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   for(let n=1;n<=42;n++){
     const rest=n%7===0, x=r();
     let d={w:rest?20:[45,50,60,45,70,55][Math.floor(r()*6)],l:+(2.75+Math.floor(r()*4)*0.25).toFixed(2),p:10+Math.floor(r()*12),e:true,m:3+Math.floor(r()*3),r:rest,t:''};
-    if(x<.1){d.e=false;d.l=2.5}
-    if(n===23){d={w:0,l:1.5,p:0,e:false,m:2,r:false,t:''}}
-    if(n===42){d.w=30;d.l=1.75;d.p=12;d.e=false;d.m=4}
+    d.s=[20,20,25,30,15][Math.floor(r()*5)];if(x<.1){d.s=10;d.l=2.5}
+    if(n===23){d={w:0,l:1.5,p:0,s:0,m:2,r:false,t:''}}
+    if(n===42){d.w=30;d.l=1.75;d.p=12;d.s=0;d.m=4}
     D[n]=d;
   }
   sel=42;
@@ -293,8 +294,7 @@ function renderTasks(){
   const pre=!sample&&t<1;document.querySelector('.extras').hidden=pre;
   if(pre){$('taskTitle').textContent='Day 1 tasks';$('tasks').innerHTML=`<p class="sub" style="grid-column:1/-1;margin:0">Your challenge starts ${esc(fmt(parse(S.start),{weekday:'long',day:'numeric',month:'long'}))}. Day 1 opens here that morning.</p>`;return}
   $('tasks').innerHTML=H.map(h=>{
-    if(h.k==='e')return `<div class="task" style="--c:${h.c}" id="t-e"><h3 style="color:${h.c}">${h.name}</h3><div class="goal">Goal: eat well, no alcohol unless social</div><button class="btn" id="eBtn" style="--c:${h.c}">${d.e?'Done ✓':'Mark done'}</button><div class="meter"><b style="width:${d.e?100:0}%"></b></div></div>`;
-    return `<div class="task" style="--c:${h.c}" id="t-${h.k}"><h3 style="color:${h.c}">${h.name}</h3><div class="goal">Goal: ${S[h.g]} ${h.unit}${h.k==='w'?' (rest day counts)':''}</div>
+    return `<div class="task" style="--c:${h.c}" id="t-${h.k}"><h3 style="color:${h.c}">${h.name}</h3><div class="goal">Goal: ${S[h.g]||20} ${h.unit}${h.k==='w'?' (rest day counts)':''}</div>
       <div class="row"><button class="btn" data-dec="${h.k}" aria-label="Less ${h.name}">−</button><input type="number" id="in-${h.k}" min="0" step="${h.step}" value="${d[h.k]||0}" aria-label="${h.name} ${h.unit}"><button class="btn" data-inc="${h.k}" aria-label="More ${h.name}">+</button></div>
       <div class="meter"><b></b></div></div>`}).join('');
   $('mood').innerHTML='<span class="sub">Mood</span>'+[1,2,3,4,5].map(m=>`<button class="btn" data-m="${m}" style="--c:var(--rd)">${m}</button>`).join('');
@@ -305,9 +305,8 @@ function refreshTasks(){
   if(!$('t-w'))return;
   const d=get(sel),ck=checks(d);
   H.forEach((h,i)=>{const el=$('t-'+h.k);el.classList.toggle('done',ck[i]);
-    const pct=h.k==='e'?(d.e?100:0):h.k==='w'&&d.r?100:Math.min(100,(d[h.k]||0)/S[h.g]*100);
+    const pct=h.k==='w'&&d.r?100:Math.min(100,(d[h.k]||0)/(S[h.g]||20)*100);
     el.querySelector('.meter b').style.width=pct+'%'});
-  const e=$('eBtn');e.classList.toggle('on',!!d.e);e.textContent=d.e?'Done ✓':'Mark done';
   $('restBtn').classList.toggle('on',!!d.r);$('restBtn').textContent=d.r?'Rest day ✓':'Rest day';
   document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===d.m));
 }
@@ -315,7 +314,7 @@ function refreshTasks(){
 function bars(id,xid,key,goal,unit){
   const t=cur(),from=Math.max(1,t-13),ns=[];for(let n=from;n<=t;n++)ns.push(n);
   const vals=ns.map(n=>get(n)[key]||0),max=Math.max(goal*1.3,...vals)||1;
-  $(id).innerHTML=ns.map((n,i)=>`<div class="b${n===t?' t':''}" style="height:${vals[i]/max*100}%" title="Day ${n}: ${vals[i]} ${unit}">${ns.length<=14&&innerWidth>700?`<span>${vals[i]}</span>`:''}</div>`).join('')+`<div class="tg" style="bottom:${goal/max*100}%"><em>goal ${goal}</em></div>`;
+  $(id).innerHTML=ns.map((n,i)=>`<div class="b${n===t?' t':''}" style="height:${vals[i]/max*100}%" title="Day ${n}: ${vals[i]} ${unit}">${ns.length<=14&&innerWidth>700?`<span>${+(+vals[i]).toFixed(1)}</span>`:''}</div>`).join('')+`<div class="tg" style="bottom:${goal/max*100}%"><em>goal ${goal}</em></div>`;
   $(xid).innerHTML=ns.map((n,i)=>`<span>${ns.length>8&&i%2?'':n}</span>`).join('');
 }
 
@@ -327,8 +326,8 @@ function renderStats(){
   let best=0,run=0;for(let n=1;n<=t;n++){const s=status(n);if(s==='ok'||s==='rest'){run++;best=Math.max(best,run)}else run=0}
   let c=0,n=t;if(!['ok','rest'].includes(status(n)))n--;while(n>=1&&['ok','rest'].includes(status(n))){c++;n--}
   $('curS').textContent=c+(c===1?' day':' days');$('bestS').textContent=best+(best===1?' day':' days');
-  let w=0,l=0,p=0;for(let k=1;k<=t;k++){const d=get(k);w+=+d.w||0;l+=+d.l||0;p+=+d.p||0}
-  $('totals').innerHTML=`<dt>Workout</dt><dd>${w.toLocaleString()} min</dd><dt>Water</dt><dd>${+l.toFixed(1)} L</dd><dt>Pages read</dt><dd>${p.toLocaleString()}</dd>`;
+  let w=0,l=0,p=0,m=0;for(let k=1;k<=t;k++){const d=get(k);w+=+d.w||0;l+=+d.l||0;p+=+d.p||0;m+=+d.s||0}
+  $('totals').innerHTML=`<dt>Workout</dt><dd>${w.toLocaleString()} min</dd><dt>Water</dt><dd>${+l.toFixed(1)} L</dd><dt>Pages read</dt><dd>${p.toLocaleString()}</dd><dt>Stretch / meditate</dt><dd>${m.toLocaleString()} min</dd>`;
   $('bk').textContent=S.books||0;
   const ws=Math.floor((sel-1)/7)*7+1,we=Math.min(75,ws+6),now=dayNow();
   $('weekTitle').textContent='Week '+(Math.floor((sel-1)/7)+1)+' check-ins (days '+ws+'–'+we+')';
@@ -341,7 +340,7 @@ function renderStats(){
 }
 
 function renderSettings(){
-  fillDates($('sStart'),S.start);$('sStart').disabled=!sample;$('sLbl').textContent=sample?'Start date':'Start date (locked)';$('sGw').value=S.gw;$('sGl').value=S.gl;$('sGp').value=S.gp;$('sSw').value=S.sw||'';$('sCw').value=S.cw||'';
+  fillDates($('sStart'),S.start);$('sStart').disabled=!sample;$('sLbl').textContent=sample?'Start date':'Start date (locked)';$('sGw').value=S.gw;$('sGl').value=S.gl;$('sGp').value=S.gp;$('sGs').value=S.gs||20;$('sSw').value=S.sw||'';$('sCw').value=S.cw||'';
 }
 function renderLive(){renderTop();renderBoard();renderStats();refreshTasks()}
 function renderAll(){
@@ -364,7 +363,6 @@ const num=v=>Math.max(0,+(+v||0).toFixed(2));
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;sel=+b.dataset.n;renderBoard();renderTasks();renderStats()});
 $('tasks').addEventListener('click',e=>{
   const inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
-  if(e.target.closest('#eBtn'))return edit(d=>d.e=!d.e);
   const b=inc||dec;if(!b)return;const k=b.dataset.inc||b.dataset.dec,h=H.find(x=>x.k===k);
   edit(d=>d[k]=num((+d[k]||0)+(inc?h.step:-h.step)));$('in-'+k).value=get(sel)[k];
 });
@@ -374,12 +372,12 @@ $('mood').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b
 $('note').addEventListener('input',e=>edit(d=>d.t=e.target.value.slice(0,500)));
 const setEdit=fn=>{if(sample){$('bannerText').textContent='Pick your start date first, then your settings will save:';$('banner').scrollIntoView({behavior:'smooth',block:'center'});renderSettings();return}fn();saveSet();renderAll()};
 function begin(v){
-  if(sample){S={start:v,gw:45,gl:3,gp:10,sw:'',cw:'',books:0};D={};sample=false}else S.start=v;
+  if(sample){S={start:v,gw:45,gl:3,gp:10,gs:20,sw:'',cw:'',books:0};D={};sample=false}else S.start=v;
   sel=cur();saveSet();renderAll();
 }
 $('bkPlus').addEventListener('click',()=>{if(sample)return edit(()=>{});setEdit(()=>S.books=(S.books||0)+1)});
 $('bkMinus').addEventListener('click',()=>{if(sample)return edit(()=>{});setEdit(()=>S.books=Math.max(0,(S.books||0)-1))});
-[['sGw','gw'],['sGl','gl'],['sGp','gp']].forEach(([id,k])=>$(id).addEventListener('change',e=>{const v=+e.target.value;if(v>0)setEdit(()=>S[k]=v)}));
+[['sGw','gw'],['sGl','gl'],['sGp','gp'],['sGs','gs']].forEach(([id,k])=>$(id).addEventListener('change',e=>{const v=+e.target.value;if(v>0)setEdit(()=>S[k]=v)}));
 [['sSw','sw'],['sCw','cw']].forEach(([id,k])=>$(id).addEventListener('change',e=>setEdit(()=>S[k]=e.target.value)));
 $('sStart').addEventListener('change',e=>{if(e.target.value)begin(e.target.value)});
 $('startBtn').addEventListener('click',()=>begin($('startPick').value||ymd(new Date())));
