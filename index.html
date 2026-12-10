@@ -387,6 +387,7 @@ $('chips').addEventListener('click',e=>{if(!e.target.closest('#chgStart'))return
 $('monBtn').addEventListener('click',()=>begin(nextMon()));
 $('bakBtn').addEventListener('click',()=>{
   if(sample){$('bakMsg').textContent='Start your challenge first.';return}
+  if(mode==='db'){$('bakMsg').textContent='Here your days already save to your account. Backups work on the website version.';return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'soft75',S,D},null,1)],{type:'application/json'}));a.download='soft75-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();$('bakMsg').textContent='Backup saved to your downloads.'}
   catch(e){$('bakMsg').textContent='Downloads are blocked here.'}
 });
