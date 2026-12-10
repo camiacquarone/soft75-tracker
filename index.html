@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>75 Soft tracker</title>
-<meta name="claude:search" content="A 75 Soft challenge tracker. Tick off each day's workout, water, reading and stretching or meditation, mark rest days, mood and drinks, choose a start date, and watch a 75-square board fill in green. Shows progress ring, streaks, totals, 14-day workout and water charts, and a weekly check-in table, like a habit tracker or challenge dashboard.">
+<meta name="claude:search" content="A 75 Soft challenge tracker. Tick off each day's workout, water, reading and stretching or meditation, mark rest days, mood and drink-free days, choose a start date, and watch a 75-square board fill in green. Shows progress ring, streaks, totals, 14-day workout and water charts, and a weekly check-in table, like a habit tracker or challenge dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +44,6 @@ h2{font-size:18px;margin:0 0 10px;font-weight:800}
 .cell.ok{background:var(--ok)}.cell.part{background:var(--part)}.cell.miss{background:var(--miss)}.cell.rest{background:var(--rest)}
 .cell{position:relative}
 .cell.dr::after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--wine)}
-.drinks b{min-width:1.6em;text-align:center;font-size:18px}
 .cell.today{outline:3px solid var(--ink);outline-offset:-1px}
 .cell.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--wa)}
 .cell:focus-visible{outline:3px solid var(--wa)}
@@ -158,7 +157,7 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
     <div class="tasks" id="tasks"></div>
     <div class="extras">
       <div class="row"><button class="btn" id="restBtn" style="--c:var(--wa)">Rest day</button></div>
-      <div class="row drinks" aria-label="Drinks"><span class="sub">Drinks</span><button class="btn" id="drMinus" aria-label="One fewer drink">−</button><b id="drN">0</b><button class="btn" id="drPlus" aria-label="One more drink">+</button></div>
+      <div class="row"><button class="btn" id="drBtn" style="--c:var(--wine)">Had a drink</button></div>
       <div class="row mood" id="mood" aria-label="Mood"></div>
       <textarea id="note" placeholder="Note for this day (optional)" aria-label="Note"></textarea>
     </div>
@@ -173,7 +172,7 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
   <div class="grid g-2 sec">
     <section class="card">
       <div class="hd"><h2 id="weekTitle">This week</h2><span id="weekScore"></span></div>
-      <div class="scroll"><table id="week"><thead><tr><th>Day</th><th>Date</th><th>Workout</th><th>Water</th><th>Reading</th><th>Stretch</th><th>Drinks</th><th>Mood</th><th>Score</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="week"><thead><tr><th>Day</th><th>Date</th><th>Workout</th><th>Water</th><th>Reading</th><th>Stretch</th><th>Drink-free</th><th>Mood</th><th>Score</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section class="card">
       <h2>Streaks</h2>
@@ -185,15 +184,13 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
   </div>
 
   <details class="card sec" id="setBox">
-    <summary>Settings: start date, goals and body progress</summary>
+    <summary>Settings: start date and goals</summary>
     <div class="set">
       <label><span id="sLbl">Start date</span><select id="sStart"></select></label>
       <label>Workout goal (min)<input type="number" id="sGw" min="1"></label>
       <label>Water goal (L)<input type="number" id="sGl" min="0.5" step="0.25"></label>
       <label>Reading goal (pages)<input type="number" id="sGp" min="1"></label>
       <label>Stretch / meditate goal (min)<input type="number" id="sGs" min="1"></label>
-      <label>Start weight<input type="number" id="sSw" step="0.1"></label>
-      <label>Weight now<input type="number" id="sCw" step="0.1"></label>
     </div>
     <div class="row" style="margin-top:14px"><button class="btn" id="bakBtn">Download backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="resFile" accept=".json,application/json" hidden></label><span class="sub" id="bakMsg"></span></div>
     <div class="row" style="margin-top:10px"><button class="btn warn" id="resetBtn">Clear all logged days</button></div>
@@ -243,12 +240,12 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 function makeSample(){
   const st=midnight(new Date());st.setDate(st.getDate()-41);
-  S={start:ymd(st),gw:45,gl:3,gp:10,gs:20,sw:'72.4',cw:'69.8',books:2};D={};
+  S={start:ymd(st),gw:45,gl:3,gp:10,gs:20,sw:'',cw:'',books:2};D={};
   let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
   for(let n=1;n<=42;n++){
     const rest=n%7===0, x=r();
     let d={w:rest?20:[45,50,60,45,70,55][Math.floor(r()*6)],l:+(2.75+Math.floor(r()*4)*0.25).toFixed(2),p:10+Math.floor(r()*12),e:true,m:3+Math.floor(r()*3),r:rest,t:''};
-    d.s=[20,20,25,30,15][Math.floor(r()*5)];if(n%7===5||n%7===6)d.dr=r()<.5?Math.ceil(r()*3):0;if(x<.1){d.s=10;d.l=2.5}
+    d.s=[20,20,25,30,15][Math.floor(r()*5)];if(n%7===5||n%7===6)d.dr=r()<.5?1:0;if(x<.1){d.s=10;d.l=2.5}
     if(n===23){d={w:0,l:1.5,p:0,s:0,m:2,r:false,t:''}}
     if(n===42){d.w=30;d.l=1.75;d.p=12;d.s=0;d.m=4}
     D[n]=d;
@@ -281,15 +278,13 @@ function renderTop(){
   $('pct').textContent=p+'%';
   const left=Math.max(0,75-Math.max(0,t));
   $('leftBig').textContent=left;$('leftLbl').textContent=left===1?'day to the finish':'days to the finish';
-  const sw=parseFloat(S.sw),cw=parseFloat(S.cw);
-  $('summary').innerHTML=`<dt>Day</dt><dd>${Math.max(0,Math.min(t,75))} of 75</dd><dt>Complete days</dt><dd>${done}</dd><dt>Missed days</dt><dd>${[...Array(past).keys()].filter(i=>status(i+1)==='miss').length}</dd>`+
-    (sw&&cw?`<dt>Weight</dt><dd>${sw} → ${cw} (${cw-sw>0?'+':''}${(cw-sw).toFixed(1)})</dd>`:'');
+  $('summary').innerHTML=`<dt>Day</dt><dd>${Math.max(0,Math.min(t,75))} of 75</dd><dt>Complete days</dt><dd>${done}</dd><dt>Missed days</dt><dd>${[...Array(past).keys()].filter(i=>status(i+1)==='miss').length}</dd>`;
 }
 
 function renderBoard(){
   const t=dayNow();
   $('board').innerHTML=Array.from({length:75},(_,i)=>{const n=i+1,s=status(n);
-    return `<button class="cell ${s}${+get(n).dr&&n<=t?' dr':''}${n===t?' today':''}${n===sel?' sel':''}" data-n="${n}"${+get(n).dr&&n<=t?' title="'+get(n).dr+' drink'+(get(n).dr>1?'s':'')+'"':''} ${n>t?'disabled':''} aria-label="Day ${n}">${n}</button>`}).join('');
+    return `<button class="cell ${s}${+get(n).dr&&n<=t?' dr':''}${n===t?' today':''}${n===sel?' sel':''}" data-n="${n}" ${n>t?'disabled':''} aria-label="Day ${n}">${n}</button>`}).join('');
 }
 
 function renderTasks(){
@@ -312,7 +307,7 @@ function refreshTasks(){
   H.forEach((h,i)=>{const el=$('t-'+h.k);el.classList.toggle('done',ck[i]);
     const pct=h.k==='w'&&d.r?100:Math.min(100,(d[h.k]||0)/(S[h.g]||20)*100);
     el.querySelector('.meter b').style.width=pct+'%'});
-  $('drN').textContent=+d.dr||0;
+  $('drBtn').classList.toggle('on',!!+d.dr);$('drBtn').textContent=+d.dr?'Had a drink ✓':'Had a drink';
   $('restBtn').classList.toggle('on',!!d.r);$('restBtn').textContent=d.r?'Rest day ✓':'Rest day';
   document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===d.m));
 }
@@ -333,7 +328,7 @@ function renderStats(){
   let c=0,n=t;if(!['ok','rest'].includes(status(n)))n--;while(n>=1&&['ok','rest'].includes(status(n))){c++;n--}
   $('curS').textContent=c+(c===1?' day':' days');$('bestS').textContent=best+(best===1?' day':' days');
   let w=0,l=0,p=0,m=0,dk=0,df=0;for(let k=1;k<=t;k++){const d=get(k);w+=+d.w||0;l+=+d.l||0;p+=+d.p||0;m+=+d.s||0;dk+=+d.dr||0;if(!(+d.dr))df++}
-  $('totals').innerHTML=`<dt>Workout</dt><dd>${w.toLocaleString()} min</dd><dt>Water</dt><dd>${+l.toFixed(1)} L</dd><dt>Pages read</dt><dd>${p.toLocaleString()}</dd><dt>Stretch / meditate</dt><dd>${m.toLocaleString()} min</dd><dt>Drinks</dt><dd>${dk}</dd><dt>Drink-free days</dt><dd>${df} of ${t}</dd>`;
+  $('totals').innerHTML=`<dt>Workout</dt><dd>${w.toLocaleString()} min</dd><dt>Water</dt><dd>${+l.toFixed(1)} L</dd><dt>Pages read</dt><dd>${p.toLocaleString()}</dd><dt>Stretch / meditate</dt><dd>${m.toLocaleString()} min</dd><dt>Drink-free days</dt><dd>${df} of ${t}</dd>`;
   $('bk').textContent=S.books||0;
   const ws=Math.floor((sel-1)/7)*7+1,we=Math.min(75,ws+6),now=dayNow();
   $('weekTitle').textContent='Week '+(Math.floor((sel-1)/7)+1)+' check-ins (days '+ws+'–'+we+')';
@@ -341,13 +336,12 @@ function renderStats(){
   $('week').tBodies[0].innerHTML=Array.from({length:we-ws+1},(_,i)=>{const n=ws+i,d=get(n),ck=checks(d),f=n>now;
     if(!f){tot+=score(d);mx+=4}
     const cell=v=>f?'<td class="n">·</td>':v?'<td class="y">✓</td>':'<td class="n">–</td>';
-    return `<tr class="${n===sel?'cur':''}"><td>Day ${n}</td><td>${S.start?fmt(dateOf(n)):''}</td>${cell(ck[0])}${cell(ck[1])}${cell(ck[2])}${cell(ck[3])}<td>${!f&&d.dr?d.dr:''}</td><td>${!f&&d.m?d.m:''}</td><td>${f?'':score(d)+'/4'}</td></tr>`}).join('');
-  let wd=0;for(let n=ws;n<=Math.min(we,now);n++)wd+=+get(n).dr||0;
-  $('weekScore').textContent=mx?tot+' of '+mx+' tasks · '+wd+(wd===1?' drink':' drinks'):'';
+    return `<tr class="${n===sel?'cur':''}"><td>Day ${n}</td><td>${S.start?fmt(dateOf(n)):''}</td>${cell(ck[0])}${cell(ck[1])}${cell(ck[2])}${cell(ck[3])}${f?'<td class="n">·</td>':+d.dr?'<td class="n">–</td>':'<td class="y">✓</td>'}<td>${!f&&d.m?d.m:''}</td><td>${f?'':score(d)+'/4'}</td></tr>`}).join('');
+  $('weekScore').textContent=mx?tot+' of '+mx+' tasks':'';
 }
 
 function renderSettings(){
-  fillDates($('sStart'),S.start);$('sStart').disabled=!sample;$('sLbl').textContent=sample?'Start date':'Start date (locked)';$('sGw').value=S.gw;$('sGl').value=S.gl;$('sGp').value=S.gp;$('sGs').value=S.gs||20;$('sSw').value=S.sw||'';$('sCw').value=S.cw||'';
+  fillDates($('sStart'),S.start);$('sStart').disabled=!sample;$('sLbl').textContent=sample?'Start date':'Start date (locked)';$('sGw').value=S.gw;$('sGl').value=S.gl;$('sGp').value=S.gp;$('sGs').value=S.gs||20;
 }
 function renderLive(){renderTop();renderBoard();renderStats();refreshTasks()}
 function renderAll(){
@@ -375,8 +369,7 @@ $('tasks').addEventListener('click',e=>{
 });
 $('tasks').addEventListener('input',e=>{const m=e.target.id.match(/^in-(\w)$/);if(m)edit(d=>d[m[1]]=num(e.target.value))});
 $('restBtn').addEventListener('click',()=>edit(d=>d.r=!d.r));
-$('drPlus').addEventListener('click',()=>edit(d=>d.dr=Math.min(30,(+d.dr||0)+1)));
-$('drMinus').addEventListener('click',()=>edit(d=>d.dr=Math.max(0,(+d.dr||0)-1)));
+$('drBtn').addEventListener('click',()=>edit(d=>d.dr=+d.dr?0:1));
 $('mood').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)edit(d=>d.m=d.m===+b.dataset.m?0:+b.dataset.m)});
 $('note').addEventListener('input',e=>edit(d=>d.t=e.target.value.slice(0,500)));
 const setEdit=fn=>{if(sample){$('bannerText').textContent='Pick your start date first, then your settings will save:';$('banner').scrollIntoView({behavior:'smooth',block:'center'});renderSettings();return}fn();saveSet();renderAll()};
@@ -387,7 +380,6 @@ function begin(v){
 $('bkPlus').addEventListener('click',()=>{if(sample)return edit(()=>{});setEdit(()=>S.books=(S.books||0)+1)});
 $('bkMinus').addEventListener('click',()=>{if(sample)return edit(()=>{});setEdit(()=>S.books=Math.max(0,(S.books||0)-1))});
 [['sGw','gw'],['sGl','gl'],['sGp','gp'],['sGs','gs']].forEach(([id,k])=>$(id).addEventListener('change',e=>{const v=+e.target.value;if(v>0)setEdit(()=>S[k]=v)}));
-[['sSw','sw'],['sCw','cw']].forEach(([id,k])=>$(id).addEventListener('change',e=>setEdit(()=>S[k]=e.target.value)));
 $('sStart').addEventListener('change',e=>{if(e.target.value)begin(e.target.value)});
 $('startBtn').addEventListener('click',()=>begin($('startPick').value||ymd(new Date())));
 $('chips').addEventListener('click',e=>{if(!e.target.closest('#chgStart'))return;$('setBox').open=true;$('sStart').focus();$('setBox').scrollIntoView({behavior:'smooth',block:'center'})});
